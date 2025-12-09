@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema Voll Med</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f0f2f5;
+        }
+
+        #sidebar {
+            min-width: 250px;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #sidebar a {
+            color: #bdc3c7;
+            padding: 15px 20px;
+            text-decoration: none;
+            display: block;
+            transition: 0.3s;
+        }
+
+        #sidebar a:hover,
+        #sidebar a.active {
+            background: #0d9488;
+            color: white;
+        }
+
+        #content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .card-custom {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .btn-teal {
+            background-color: #0d9488;
+            color: white;
+        }
+
+        .btn-teal:hover {
+            background-color: #0f766e;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .search-container {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            color: #888;
+        }
+
+        .search-container input {
+            padding-left: 35px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="sidebar">
+        <div class="text-center py-4" style="background: #1a252f;">
+            <img src="img/logo-circle.png" alt="Logo"
+                style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid #0d9488; object-fit: cover;">
+            <h5 class="text-white mt-3">Voll Med</h5>
+        </div>
+        <a href="#" class="active" onclick="verSeccion('medicos', this)"><i class="bi bi-person-fill-add me-2"></i>
+            Médicos</a>
+        <a href="#" onclick="verSeccion('pacientes', this)"><i class="bi bi-people-fill me-2"></i> Pacientes</a>
+        <a href="#" onclick="verSeccion('consultas', this)"><i class="bi bi-calendar-event me-2"></i> Consultas</a>
+        <a href="#" onclick="verSeccion('usuarios', this)"><i class="bi bi-person-badge me-2"></i> Admins</a>
+        <div class="mt-auto">
+            <a href="#" onclick="logout()"><i class="bi bi-box-arrow-left me-2"></i> Salir</a>
+        </div>
+    </div>
+
+    <div id="content">
+
+        <div id="sec-medicos">
+            <div class="card mb-4 border-0 shadow-sm overflow-hidden">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-2 d-none d-md-block">
+                        <img src="img/banner-medico.jpeg" class="img-fluid"
+                            style="height: 120px; width: 100%; object-fit: cover;">
+                    </div>
+                    <div class="col-md-10 bg-white">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="m-0">Gestión de Médicos</h2>
+                                <p class="text-muted mb-0">Administra el equipo.</p>
+                            </div>
+                            <button class="btn btn-teal btn-lg shadow" data-bs-toggle="modal"
+                                data-bs-target="#modalMedico"><i class="bi bi-plus-lg"></i> Nuevo</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="alert alert-warning d-flex align-items-center shadow-sm border-0 mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill flex-shrink-0 me-3" style="font-size: 1.5rem;"></i>
+                <div>
+                    <strong>Nota importante:</strong> El sistema <strong>no permitirá eliminar</strong> médicos que
+                    tengan consultas o turnos asignados en la agenda.
+                </div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div class="card card-custom p-3 bg-white">
+                <div class="d-flex justify-content-between mb-3 align-items-center">
+                    <h5 class="text-muted m-0">Listado</h5>
+                    <div class="search-container">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" placeholder="Buscar médico..."
+                            onkeyup="filtrarTabla('tabla-medicos', this.value)">
+                    </div>
+                </div>
+
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Especialidad</th>
+                            <th>Email</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-medicos"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="sec-pacientes" class="hidden">
+            <div class="card mb-4 border-0 shadow-sm overflow-hidden">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-2 d-none d-md-block">
+                        <img src="img/banner-paciente.jpeg" class="img-fluid"
+                            style="height: 120px; width: 100%; object-fit: cover;">
+                    </div>
+                    <div class="col-md-10 bg-white">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="m-0">Gestión de Pacientes</h2>
+                                <p class="text-muted mb-0">Historiales.</p>
+                            </div>
+                            <button class="btn btn-teal btn-lg shadow" data-bs-toggle="modal"
+                                data-bs-target="#modalPaciente"><i class="bi bi-plus-lg"></i> Nuevo</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-custom p-3 bg-white">
+                <div class="d-flex justify-content-between mb-3 align-items-center">
+                    <h5 class="text-muted m-0">Listado</h5>
+                    <div class="search-container">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" placeholder="Buscar paciente..."
+                            onkeyup="filtrarTabla('tabla-pacientes', this.value)">
+                    </div>
+                </div>
+
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Documento</th>
+                            <th>Email</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-pacientes"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="sec-consultas" class="hidden">
+            <div class="card mb-4 border-0 shadow-sm overflow-hidden">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-2 d-none d-md-block">
+                        <img src="img/banner-consulta.jpeg" class="img-fluid"
+                            style="height: 100px; width: 100%; object-fit: cover;">
+                    </div>
+                    <div class="col-md-10 bg-white">
+                        <div class="card-body">
+                            <h2 class="m-0">Agenda</h2>
+                            <p class="text-muted mb-0">Turnos.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card card-custom p-4 bg-white h-100">
+                        <h4 class="mb-3">Agendar</h4>
+                        <form id="formConsulta">
+                            <div class="mb-3"><label class="small text-muted">MÉDICO</label><select id="cons_id_med"
+                                    class="form-select" required>
+                                    <option disabled selected>Cargando...</option>
+                                </select></div>
+                            <div class="mb-3"><label class="small text-muted">PACIENTE</label><select id="cons_id_pac"
+                                    class="form-select" required>
+                                    <option disabled selected>Cargando...</option>
+                                </select></div>
+                            <div class="mb-4"><label class="small text-muted">FECHA</label><input type="datetime-local"
+                                    id="cons_fecha" class="form-control" required></div>
+                            <button type="submit" class="btn btn-teal w-100 fw-bold">Confirmar</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card card-custom p-0 bg-white h-100">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="m-0">Próximas</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Médico</th>
+                                        <th>Paciente</th>
+                                        <th>Estado</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-consultas"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-usuarios" class="hidden">
+
+            <div class="card mb-4 border-0 shadow-sm overflow-hidden">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-2 d-none d-md-block">
+                        <img src="img/banner-usuario.jpeg" class="img-fluid"
+                            style="height: 120px; width: 100%; object-fit: cover;">
+                    </div>
+                    <div class="col-md-10 bg-white">
+                        <div class="card-body">
+                            <h2 class="m-0">Administradores</h2>
+                            <p class="text-muted mb-0">Gestión de usuarios y permisos de acceso.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card card-custom p-4 bg-white h-100">
+                        <h4 class="mb-3">Nuevo Admin</h4>
+                        <form id="formUsuario">
+                            <div class="mb-3">
+                                <label class="small text-muted">EMAIL (LOGIN)</label>
+                                <input type="email" id="usu_login" class="form-control" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="small text-muted">CONTRASEÑA</label>
+                                <input type="password" id="usu_clave" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-teal w-100 py-2">Crear Usuario</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card card-custom p-0 bg-white h-100">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="m-0">Usuarios Activos</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Email (Login)</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-usuarios">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal fade" id="modalMedico" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nuevo Médico</h5><button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formRegMedico"><input type="text" name="nombre" class="form-control mb-2"
+                            placeholder="Nombre" required><input type="email" name="email" class="form-control mb-2"
+                            placeholder="Email" required><input type="text" name="telefono" class="form-control mb-2"
+                            placeholder="Teléfono" required><input type="text" name="documento"
+                            class="form-control mb-2" placeholder="Documento" required><select name="especialidad"
+                            class="form-select mb-2">
+                            <option value="ORTOPEDIA">Ortopedia</option>
+                            <option value="CARDIOLOGIA">Cardiología</option>
+                            <option value="GINECOLOGIA">Ginecología</option>
+                            <option value="PEDIATRIA">Pediatría</option>
+                        </select>
+                        <h6>Dirección</h6><input type="text" name="calle" class="form-control mb-2" placeholder="Calle"
+                            required><input type="text" name="numero" class="form-control mb-2" placeholder="Número"
+                            required><input type="text" name="ciudad" class="form-control mb-2" placeholder="Ciudad"
+                            required>
+                    </form>
+                </div>
+                <div class="modal-footer"><button class="btn btn-teal" onclick="guardarMedico()">Guardar</button></div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modalPaciente" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nuevo Paciente</h5><button class="btn-close"
+                        data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formRegPaciente"><input type="text" name="nombre" class="form-control mb-2"
+                            placeholder="Nombre" required><input type="email" name="email" class="form-control mb-2"
+                            placeholder="Email" required><input type="text" name="telefono" class="form-control mb-2"
+                            placeholder="Teléfono" required><input type="text" name="documento"
+                            class="form-control mb-2" placeholder="Documento" required>
+                        <h6>Dirección</h6><input type="text" name="calle" class="form-control mb-2" placeholder="Calle"
+                            required><input type="text" name="numero" class="form-control mb-2" placeholder="Número"
+                            required><input type="text" name="ciudad" class="form-control mb-2" placeholder="Ciudad"
+                            required>
+                    </form>
+                </div>
+                <div class="modal-footer"><button class="btn btn-teal" onclick="guardarPaciente()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalCancelar" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cancelar Consulta</h5><button class="btn-close"
+                        data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Motivo:</p><input type="hidden" id="idConsultaCancelar"><select id="motivoCancelamiento"
+                        class="form-select">
+                        <option value="PACIENTE_DESISTIO">Paciente desistió</option>
+                        <option value="MEDICO_CANCELO">Médico canceló</option>
+                        <option value="OTROS">Otros</option>
+                    </select>
+                </div>
+                <div class="modal-footer"><button class="btn btn-danger"
+                        onclick="confirmarCancelacion()">Confirmar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalEditMedico" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning bg-opacity-10">
+                    <h5 class="modal-title">Editar Médico</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formEditMedico">
+                        <input type="hidden" id="edit_med_id">
+
+                        <label class="form-label">Nombre</label>
+                        <input type="text" id="edit_med_nombre" class="form-control mb-3">
+
+                        <label class="form-label">Documento</label>
+                        <input type="text" id="edit_med_documento" class="form-control mb-3">
+
+                        <hr>
+                        <h6>Actualizar Dirección</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="text" id="edit_med_calle" class="form-control mb-2" placeholder="Calle">
+                            </div>
+                            <div class="col-6">
+                                <input type="text" id="edit_med_numero" class="form-control mb-2" placeholder="Número">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="confirmarEdicionMedico()">Actualizar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalEditPaciente" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning bg-opacity-10">
+                    <h5 class="modal-title">Editar Paciente</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formEditPaciente">
+                        <input type="hidden" id="edit_pac_id">
+
+                        <label class="form-label">Nombre</label>
+                        <input type="text" id="edit_pac_nombre" class="form-control mb-3">
+
+                        <label class="form-label">Teléfono</label>
+                        <input type="text" id="edit_pac_telefono" class="form-control mb-3">
+
+                        <hr>
+                        <h6>Actualizar Dirección</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="text" id="edit_pac_calle" class="form-control mb-2" placeholder="Calle">
+                            </div>
+                            <div class="col-6">
+                                <input type="text" id="edit_pac_numero" class="form-control mb-2" placeholder="Número">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="confirmarEdicionPaciente()">Actualizar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // CONFIGURACIÓN INICIAL
+        const API_URL = "https://clinica-medica-vnc4.onrender.com";
+        const token = localStorage.getItem("token");
+
+        // 1. Verificar si hay sesión
+        if (!token) window.location.href = "index.html";
+
+        // 2. Configuración de Alertas Pequeñas (Toasts)
+        const Toast = Swal.mixin({
+            toast: true, position: 'top-end', showConfirmButton: false, timer: 3000,
+            timerProgressBar: true, didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer);
+                toast.addEventListener('mouseleave', Swal.resumeTimer);
+            }
+        });
+
+        // 3. Cargar todo al iniciar
+        document.addEventListener("DOMContentLoaded", () => {
+            listarMedicos();
+            listarPacientes();
+            listarConsultas();
+            listarUsuarios();
+        });
+
+        // --- NAVEGACIÓN Y UTILIDADES ---
+        function verSeccion(id, link) {
+            document.querySelectorAll('#content > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById('sec-' + id).classList.remove('hidden');
+            document.querySelectorAll('#sidebar a').forEach(a => a.classList.remove('active'));
+            link.classList.add('active');
+        }
+
+        function filtrarTabla(idTabla, texto) {
+            const filas = document.querySelectorAll(`#${idTabla} tr`);
+            texto = texto.toLowerCase();
+            filas.forEach(fila => {
+                fila.style.display = fila.innerText.toLowerCase().includes(texto) ? "" : "none";
+            });
+        }
+
+        function logout() { localStorage.removeItem("token"); window.location.href = "index.html"; }
+
+
+        // ==========================================
+        //              MÉDICOS
+        // ==========================================
+
+        async function listarMedicos() {
+            try {
+                const res = await fetch(`${API_URL}/medicos?page=0&size=100&sort=nombre`, { headers: { "Authorization": "Bearer " + token } });
+                const data = await res.json();
+
+                let html = "";
+                const select = document.getElementById("cons_id_med");
+                select.innerHTML = '<option disabled selected>Seleccione...</option>';
+
+                data.content.forEach(m => {
+                    // Llenar Select para Consultas
+                    select.innerHTML += `<option value="${m.id}">${m.nombre} - ${m.especialidad}</option>`;
+
+                    // Llenar Tabla
+                    html += `<tr>
+                        <td>${m.id}</td>
+                        <td>${m.nombre}</td>
+                        <td><span class="badge bg-info text-dark">${m.especialidad}</span></td>
+                        <td>${m.email}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-warning me-1" onclick="prepararEdicionMedico(${m.id})" title="Editar"><i class="bi bi-pencil-fill"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="borrar('/medicos', ${m.id})" title="Borrar"><i class="bi bi-trash-fill"></i></button>
+                        </td>
+                    </tr>`;
+                });
+                document.getElementById("tabla-medicos").innerHTML = html;
+            } catch (e) { console.error("Error listando médicos", e); }
+        }
+
+        async function guardarMedico() {
+            const f = document.getElementById("formRegMedico");
+            const body = {
+                nombre: f.nombre.value,
+                email: f.email.value,
+                telefono: f.telefono.value,
+                documento: f.documento.value,
+                especialidad: f.especialidad.value,
+                direccion: {
+                    calle: f.calle.value,
+                    numero: f.numero.value,
+                    ciudad: f.ciudad.value,
+                    provincia: "BA",
+                    pais: "AR"
+                }
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/medicos`, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer " + token,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('modalMedico')).hide();
+                    listarMedicos();
+                    f.reset();
+                    Toast.fire({ icon: 'success', title: 'Médico registrado' });
+                } else {
+
+                    const errorMsg = await res.text();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error al registrar',
+                        text: errorMsg
+                    });
+                }
+            } catch (e) {
+                Swal.fire('Error', 'Fallo de conexión', 'error');
+            }
+        }
+
+
+        async function prepararEdicionMedico(id) {
+            try {
+                const res = await fetch(`${API_URL}/medicos/${id}`, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                const m = await res.json();
+
+                document.getElementById("edit_med_id").value = m.id;
+                document.getElementById("edit_med_nombre").value = m.nombre;
+                document.getElementById("edit_med_documento").value = m.documento;
+
+                if (m.direccion) {
+                    document.getElementById("edit_med_calle").value = m.direccion.calle;
+                    document.getElementById("edit_med_numero").value = m.direccion.numero;
+                }
+                new bootstrap.Modal(document.getElementById('modalEditMedico')).show();
+            } catch (e) {
+                Swal.fire('Error', 'No se cargaron los datos', 'error');
+            }
+        }
+
+        async function confirmarEdicionMedico() {
+            const body = {
+
+                id: Number(document.getElementById("edit_med_id").value), // <--- FORZAR NUMERO
+                nombre: document.getElementById("edit_med_nombre").value,
+                documento: document.getElementById("edit_med_documento").value,
+                direccion: {
+                    calle: document.getElementById("edit_med_calle").value,
+                    numero: document.getElementById("edit_med_numero").value,
+                    ciudad: document.getElementById("edit_med_ciudad") ? document.getElementById("edit_med_ciudad").value : "Ciudad Generica",
+                    provincia: "BA", // Hardcodeado como en el registro
+                    pais: "AR"
+                }
+            };
+            console.log("Token a enviar:", token);
+            try {
+                const res = await fetch(`${API_URL}/medicos`, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": "Bearer " + token,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('modalEditMedico')).hide();
+                    listarMedicos();
+                    Toast.fire({ icon: 'success', title: 'Médico actualizado' });
+                } else {
+
+                    const errorMsg = await res.text();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'No se pudo actualizar',
+                        text: errorMsg
+                    });
+                }
+            } catch (e) {
+                Swal.fire('Error', 'Fallo de conexión', 'error');
+            }
+        }
+
+
+        // ==========================================
+        //              PACIENTES
+        // ==========================================
+
+        async function listarPacientes() {
+
+            try {
+                const res = await fetch(`${API_URL}/pacientes?page=0&size=100&sort=nombre`, { headers: { "Authorization": "Bearer " + token } });
+                const data = await res.json();
+
+                let html = "";
+                const select = document.getElementById("cons_id_pac");
+                select.innerHTML = '<option disabled selected>Seleccione...</option>';
+
+                data.content.forEach(p => {
+                    select.innerHTML += `<option value="${p.id}">${p.nombre}</option>`;
+
+                    html += `<tr>
+                        <td>${p.id}</td>
+                        <td>${p.nombre}</td>
+                        <td>${p.documento}</td>
+                        <td>${p.email}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-warning me-1" onclick="prepararEdicionPaciente(${p.id})" title="Editar"><i class="bi bi-pencil-fill"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="borrar('/pacientes', ${p.id})" title="Borrar"><i class="bi bi-trash-fill"></i></button>
+                        </td>
+                    </tr>`;
+                });
+                document.getElementById("tabla-pacientes").innerHTML = html;
+            } catch (e) { console.error("Error listando pacientes", e); }
+        }
+
+        async function guardarPaciente() {
+            const f = document.getElementById("formRegPaciente");
+            const body = {
+                nombre: f.nombre.value,
+                email: f.email.value,
+                telefono: f.telefono.value,
+                documento: f.documento.value,
+                direccion: {
+                    calle: f.calle.value,
+                    numero: f.numero.value,
+                    ciudad: f.ciudad.value,
+                    provincia: "BA",
+                    pais: "AR"
+                }
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/pacientes`, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer " + token,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('modalPaciente')).hide();
+                    listarPacientes();
+                    f.reset();
+                    Toast.fire({ icon: 'success', title: 'Paciente registrado' });
+                } else {
+
+                    const errorMsg = await res.text();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error al registrar',
+                        text: errorMsg // "Error: Ya existe un paciente con ese Documento"
+                    });
+                }
+            } catch (e) {
+                Swal.fire('Error', 'Fallo de conexión', 'error');
+            }
+        }
+
+
+        async function prepararEdicionPaciente(id) {
+            try {
+                const res = await fetch(`${API_URL}/pacientes/${id}`, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                const p = await res.json();
+
+                document.getElementById("edit_pac_id").value = p.id;
+                document.getElementById("edit_pac_nombre").value = p.nombre;
+                document.getElementById("edit_pac_telefono").value = p.telefono;
+
+                if (p.direccion) {
+                    document.getElementById("edit_pac_calle").value = p.direccion.calle;
+                    document.getElementById("edit_pac_numero").value = p.direccion.numero;
+                }
+                new bootstrap.Modal(document.getElementById('modalEditPaciente')).show();
+            } catch (e) {
+                Swal.fire('Error', 'No se cargaron los datos', 'error');
+            }
+        }
+
+        async function confirmarEdicionPaciente() {
+
+            const idInput = document.getElementById("edit_pac_id");
+
+            if (!idInput || !idInput.value) {
+                Swal.fire('Error', 'No se encuentra el ID del paciente para editar.', 'error');
+                return;
+            }
+
+            const body = {
+                id: Number(idInput.value),
+                nombre: document.getElementById("edit_pac_nombre").value,
+                telefono: document.getElementById("edit_pac_telefono").value,
+
+
+
+                direccion: {
+                    calle: document.getElementById("edit_pac_calle").value,
+                    numero: document.getElementById("edit_pac_numero").value,
+                    ciudad: "Ciudad Generica",
+                    provincia: "BA",
+                    pais: "AR"
+                }
+            };
+
+            console.log("Datos a enviar Paciente:", body);
+
+            try {
+                const res = await fetch(`${API_URL}/pacientes`, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": "Bearer " + token,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('modalEditPaciente')).hide();
+                    listarPacientes();
+                    Toast.fire({ icon: 'success', title: 'Paciente actualizado' });
+                } else {
+                    const errorMsg = await res.text();
+
+
+                    if (res.status === 404) {
+                        Swal.fire('Error', 'El paciente no existe en la base de datos (ID incorrecto).', 'error');
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'No se pudo actualizar',
+                            text: errorMsg
+                        });
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+                Swal.fire('Error', 'Fallo de conexión', 'error');
+            }
+        }
+
+
+        // ==========================================
+        //              CONSULTAS
+        // ==========================================
+
+        async function listarConsultas() {
+            try {
+                const res = await fetch(`${API_URL}/consultas?page=0&size=20&sort=fecha`, { headers: { "Authorization": "Bearer " + token } });
+                if (res.ok) {
+                    const data = await res.json();
+                    let html = "";
+                    data.content.forEach(c => {
+                        let estado = '<span class="badge bg-success">Agendada</span>';
+                        let btn = `<button class="btn btn-sm btn-outline-danger" onclick="abrirModalCancelar(${c.id})">Cancelar</button>`;
+
+                        if (c.motivoCancelamiento) {
+                            estado = `<span class="badge bg-danger">Cancelada</span><br><small>${c.motivoCancelamiento}</small>`;
+                            btn = "-";
+                        }
+
+                        html += `<tr>
+                            <td>${new Date(c.fecha).toLocaleString()}</td>
+                            <td>${c.idMedico}</td>
+                            <td>${c.idPaciente}</td>
+                            <td>${estado}</td>
+                            <td class="text-end">${btn}</td>
+                        </tr>`;
+                    });
+                    document.getElementById("tabla-consultas").innerHTML = html;
+                }
+            } catch (e) { }
+        }
+
+        document.getElementById("formConsulta").onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector("button");
+            btn.disabled = true; btn.innerText = "Agendando...";
+
+            const body = {
+                idMedico: document.getElementById("cons_id_med").value,
+                idPaciente: document.getElementById("cons_id_pac").value,
+                fecha: document.getElementById("cons_fecha").value
+            };
+
+            try {
+                const res = await fetch(API_URL + "/consultas", {
+                    method: "POST", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body)
+                });
+                if (res.ok) {
+                    Toast.fire({ icon: 'success', title: 'Turno agendado' });
+                    listarConsultas();
+                    e.target.reset();
+                } else {
+                    Swal.fire('Error', await res.text(), 'warning');
+                }
+            } catch (e) { Swal.fire('Error', 'Fallo de red', 'error'); }
+            finally { btn.disabled = false; btn.innerText = "Confirmar Turno"; }
+        };
+
+        function abrirModalCancelar(id) {
+            document.getElementById("idConsultaCancelar").value = id;
+            new bootstrap.Modal(document.getElementById('modalCancelar')).show();
+        }
+
+        async function confirmarCancelacion() {
+            const body = {
+                idConsulta: document.getElementById("idConsultaCancelar").value,
+                motivo: document.getElementById("motivoCancelamiento").value
+            };
+
+            await fetch(API_URL + "/consultas", {
+                method: "DELETE", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body)
+            });
+
+            listarConsultas();
+            bootstrap.Modal.getInstance(document.getElementById('modalCancelar')).hide();
+            Toast.fire({ icon: 'info', title: 'Consulta cancelada' });
+        }
+
+
+        // ==========================================
+        //              USUARIOS (ADMINS)
+        // ==========================================
+
+        async function listarUsuarios() {
+            try {
+                const res = await fetch(`${API_URL}/usuarios?page=0&size=20`, { headers: { "Authorization": "Bearer " + token } });
+                if (res.ok) {
+                    const data = await res.json();
+                    let html = "";
+                    data.content.forEach(u => {
+                        html += `<tr><td>${u.id}</td><td>${u.login}</td><td class="text-end"><button class="btn btn-sm btn-danger" onclick="borrar('/usuarios', ${u.id})"><i class="bi bi-trash-fill"></i></button></td></tr>`;
+                    });
+                    document.getElementById("tabla-usuarios").innerHTML = html;
+                }
+            } catch (e) { console.log("Falta backend usuarios"); }
+        }
+
+        document.getElementById("formUsuario").onsubmit = async (e) => {
+            e.preventDefault();
+            const body = { login: document.getElementById("usu_login").value, clave: document.getElementById("usu_clave").value };
+
+            try {
+                const res = await fetch(API_URL + "/usuarios", {
+                    method: "POST", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body)
+                });
+                if (res.ok) {
+                    Toast.fire({ icon: 'success', title: 'Admin creado' });
+                    e.target.reset();
+                    listarUsuarios();
+                } else { Swal.fire('Error', 'No se pudo crear', 'error'); }
+            } catch (e) { }
+        };
+
+
+        // ==========================================
+        //              BORRADO GENÉRICO
+        // ==========================================
+
+        async function borrar(endpoint, id) {
+            const result = await Swal.fire({
+                title: '¿Estás seguro?', text: "Esta acción no se puede deshacer.", icon: 'warning',
+                showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Sí, eliminar', cancelButtonText: 'Cancelar'
+            });
+
+            if (result.isConfirmed) {
+                try {
+                    const res = await fetch(`${API_URL}${endpoint}/${id}`, {
+                        method: "DELETE", headers: { "Authorization": "Bearer " + token }
+                    });
+
+                    if (res.ok) {
+                        Swal.fire('¡Eliminado!', 'El registro ha sido borrado.', 'success');
+                        // Recargar la tabla correcta
+                        if (endpoint.includes("medicos")) listarMedicos();
+                        else if (endpoint.includes("pacientes")) listarPacientes();
+                        else listarUsuarios();
+                    } else {
+                        // LEEMOS EL STATUS DEL ERROR
+                        if (res.status === 500) {
+                            // Si es 500 al borrar, asumimos que es por integridad de datos (FK)
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'No se pudo eliminar',
+                                text: 'No es posible eliminar este registro porque tiene datos asociados (Consultas o Turnos agendados).'
+                            });
+                        } else {
+                            // Para otros errores (400, 404, etc) leemos el mensaje del back
+                            const mensajeError = await res.text();
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: mensajeError || 'Ocurrió un error al intentar eliminar.'
+                            });
+                        }
+                    }
+                } catch (e) { console.error(e); Swal.fire('Error', 'Fallo de conexión', 'error'); }
+            }
+        }
+    </script>
+</body>
+
+</html>
